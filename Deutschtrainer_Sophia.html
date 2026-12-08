@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satzdetektivin Sophia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#182e29;font:1.08rem/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:clamp(16px,5vw,44px)}header{border-bottom:2px solid #26483d;margin-bottom:20px}h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.8rem);line-height:1.05;margin:.3em 0}h2{font-size:1.4rem;margin-top:0}section{background:#fffdf6;border:1px solid #cecfc1;border-radius:20px;padding:clamp(16px,4vw,30px);margin-top:16px}nav,.choices{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-weight:650;color:#214237;background:#f2f5e9;border:1px solid #7d9788;border-radius:12px;padding:9px 14px;cursor:pointer}button[aria-pressed=true],.primary{background:#254f41;color:white}button:focus-visible,summary:focus-visible{outline:3px solid #a34a15;outline-offset:3px}button:disabled{cursor:default}button.correct{background:#c9ebd0;border-color:#24613b}button.wrong{background:#ffdfca;border-color:#9c4527}mark{background:#ffe3a2;color:inherit;padding:0 .2em;border-radius:4px}blockquote{margin:12px 0;padding:12px 15px;background:#eef3e7;border-radius:9px;font-size:1.2rem}ul{padding-left:1.3em}summary{cursor:pointer;font-weight:650}progress{width:100%;accent-color:#254f41}#feedback:not(:empty){padding:12px;background:#eef3e7;border-radius:9px}#next{margin-top:14px}
+</style>
+<main>
+<header><h1>Satzdetektivin Sophia</h1><p>Ein Satz. Eine Frage. Ein Schritt nach dem anderen.</p></header>
+<nav aria-label="Trainingsbereich">
+<button id="explainTab" aria-pressed="true">Kurz erklärt</button>
+<button id="practiceTab" aria-pressed="false">Üben</button>
+<button id="testTab" aria-pressed="false">Mini-Probe</button>
+</nav>
+<section id="explain">
+<div id="lesson">
+<p id="lessonCount"></p>
+<h2 id="lessonTitle" tabindex="-1"></h2>
+<p id="lessonText"></p>
+<blockquote id="lessonSentence"></blockquote>
+<p><strong id="lessonQuestion"></strong></p>
+<button id="reveal" aria-expanded="false" aria-controls="lessonAnswer">Antwort aufdecken</button>
+<p id="lessonAnswer" tabindex="-1" hidden></p>
+<div class="choices">
+<button id="lessonBack" hidden>Zurück</button>
+<button id="lessonNext" class="primary" hidden>Weiter</button>
+</div>
+</div>
+<details>
+<summary>Spickzettel aufklappen</summary>
+<h2>Objekt oder Adverbiale?</h2>
+<p>Stell dir den Satz wie eine Filmszene vor. Das <b>Objekt</b> verrät oft, <b>wen oder was</b> die Handlung betrifft. Eine <b>Adverbiale</b> verrät die Umstände der Szene, zum Beispiel <b>wann, wo, wie oder warum</b> etwas passiert.</p>
+<blockquote>Sophia findet <mark>den Schlüssel</mark> <mark>auf dem Schulhof</mark>.</blockquote>
+<ul><li><b>Was</b> findet Sophia? <b>Den Schlüssel.</b> → Objekt</li><li><b>Wo</b> findet Sophia den Schlüssel? <b>Auf dem Schulhof.</b> → Adverbiale des Ortes</li></ul>
+<p>Gleiches Wörtchen, andere Frage. <b>Auf den Bus</b> in „Sophia wartet auf den Bus“ beantwortet <b>Worauf</b> wartet sie? → Präpositionalobjekt. <b>Auf dem Schulhof</b> in „Sophia wartet auf dem Schulhof“ beantwortet <b>Wo</b> wartet sie? → Adverbiale des Ortes.</p>
+<details><summary>Alle Satzglieder im Überblick</summary>
+<ul><li><b>Subjekt</b> – Wer oder was? <b>Sophia</b> findet den Schlüssel.</li>
+<li><b>Prädikat</b> – Was tut das Subjekt oder was geschieht? Sophia <b>findet</b> den Schlüssel. Es kann mehrere Teile haben. Sophia <b>hebt</b> den Schlüssel <b>auf</b>.</li>
+<li><b>Akkusativobjekt</b> – Wen oder was? Sophia findet <b>den Schlüssel</b>.</li>
+<li><b>Dativobjekt</b> – Wem? Sophia gibt <b>ihrer Freundin</b> den Schlüssel.</li>
+<li><b>Genitivobjekt</b> – Wessen? Das Team bedarf <b>deiner Hilfe</b>. Das ist selten.</li>
+<li><b>Präpositionalobjekt</b> – Worauf, woran, mit wem …? Sophia wartet <b>auf den Bus</b>. Die Präposition gehört hier zum Verb „warten auf“.</li>
+<li><b>Adverbiale</b> – Wann? <b>Nach der Schule.</b> Wo? <b>Auf dem Schulhof.</b> Wie? <b>Ganz leise.</b> Warum? <b>Wegen des Regens.</b></li></ul>
+<p><b>Tipp bei „Wer oder was?“ und „Wen oder was?“</b> Frage zuerst nach dem Subjekt. In „Der Hund sucht den Ball“ sucht <b>der Hund</b>. Was sucht er? <b>Den Ball</b>.</p></details>
+</details>
+</section>
+<section id="quiz" hidden>
+<div id="progressLabel"></div><progress id="progress"></progress>
+<h2 id="prompt" tabindex="-1">Was ist markiert?</h2>
+<blockquote id="sentence"></blockquote>
+<div class="choices" id="choices"></div>
+<p id="feedback" role="status"></p>
+<button id="next" class="primary" hidden>Weiter</button>
+</section>
+<section id="summary" hidden><h2 id="result" tabindex="-1"></h2><div id="review"></div><button id="restart">Nochmal starten</button></section>
+</main>
+<script>
+const lesson=[
+ ['Ein Satz erzählt etwas','Sophia, lies den Satz einmal. Er erzählt eine kleine Geschichte. Wir schauen uns die Teile einzeln an. Solche Teile heißen Satzglieder. Ein Satzglied kann aus mehreren Wörtern bestehen.',
+  'Sophia findet |den Schlüssel| auf dem Schulhof.','Welche zwei Wörter sind hier zusammen markiert?',
+  '„Den Schlüssel“. Diese beiden Wörter gehören hier zusammen und sind ein Satzglied.'],
+ ['Was passiert?','Schau zuerst auf das Verb. Es zeigt in diesem Satz, was passiert. Das Satzglied mit dem Verb heißt Prädikat.',
+  'Sophia |findet| den Schlüssel auf dem Schulhof.','Was tut Sophia?',
+  'Sie findet etwas. „Findet“ ist das Prädikat.'],
+ ['Wer macht das?','Jetzt suchst du, von wem der Satz erzählt. Frage „Wer oder was?“ und nimm das Verb dazu.',
+  '|Sophia| findet den Schlüssel auf dem Schulhof.','Wer findet den Schlüssel?',
+  'Sophia. Sie ist das Subjekt.'],
+ ['Was findet sie?','„Sophia findet …“ Da fragt man sich gleich: Was findet sie denn? Die Antwort ist hier das Objekt.',
+  'Sophia findet |den Schlüssel| auf dem Schulhof.','Was findet Sophia?',
+  '„Den Schlüssel“. Bei „wen oder was?“ heißt es Akkusativobjekt. Bei „wem?“ findest du ein Dativobjekt, etwa „ihrer Freundin“ in „Sophia gibt ihrer Freundin den Schlüssel“.'],
+ ['Wo passiert das?','„Sophia findet den Schlüssel.“ Das ist schon ein ganzer Satz. Du kannst noch dazusagen, wo es passiert. Dieser Ort im Satz ist eine Adverbiale.',
+  'Sophia findet den Schlüssel |auf dem Schulhof|.','Wo findet Sophia den Schlüssel?',
+  '„Auf dem Schulhof“. Das ist die Adverbiale des Ortes. Weitere Adverbialen beantworten „wann?“ (nach der Schule), „wie?“ (ganz leise) oder „warum?“ (wegen des Regens).'],
+ ['Gleiches „auf“, andere Frage','Denk an „Sophia wartet auf dem Schulhof“. Da fragst du: Wo wartet sie? Jetzt lies den neuen Satz.',
+  'Sophia wartet |auf den Bus|.','Welche Frage passt hier: „Wo wartet sie?“ oder „Worauf wartet sie?“',
+  '„Worauf wartet sie?“ Auf den Bus. „Warten auf“ gehört hier zusammen. „Auf den Bus“ heißt deshalb Präpositionalobjekt. „Auf dem Schulhof“ sagt dir dagegen den Ort.'],
+ ['Jetzt bist du dran','Lies den Satz. Überlege erst, welche Frage zum markierten Teil passt. Dann deckst du die Lösung auf.',
+  'Emil liest |am Abend| ein Buch.','Ist „am Abend“ ein Objekt oder eine Adverbiale? Welche Frage hilft dir?',
+  'Wann liest Emil ein Buch? Am Abend. Das ist eine Adverbiale der Zeit. Was liest Emil? Ein Buch. Das ist das Objekt.']
+];
+const labels=['Subjekt','Prädikat','Objekt','Adverbiale'];
+// Each sentence uses pipes to mark one or more parts of the target sentence member.
+const practice=[
+ ['Sophia findet |den Schlüssel| auf dem Schulhof.',2,'Was findet Sophia? Den Schlüssel. Das ist ein Akkusativobjekt.'],
+ ['Sophia findet den Schlüssel |auf dem Schulhof|.',3,'Wo findet Sophia den Schlüssel? Auf dem Schulhof. Das ist eine Adverbiale des Ortes.'],
+ ['Sophia gibt |ihrer Freundin| den Schlüssel.',2,'Wem gibt Sophia den Schlüssel? Ihrer Freundin. Das ist ein Dativobjekt.'],
+ ['|Nach der Schule| trifft Sophia ihre Freundin.',3,'Wann trifft sie ihre Freundin? Nach der Schule. Das ist eine Adverbiale der Zeit.'],
+ ['|Ihre Freundin| lacht laut.',0,'Wer lacht laut? Ihre Freundin.'],
+ ['Sophia |hebt| den Schlüssel |auf|.',1,'Was tut Sophia? Sie hebt den Schlüssel auf. Beide markierten Teile bilden das Prädikat.'],
+ ['Sophia wartet |auf den Bus|.',2,'Worauf wartet Sophia? Auf den Bus. „Warten auf“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
+ ['Sophia wartet |auf dem Schulhof|.',3,'Wo wartet Sophia? Auf dem Schulhof. Das ist eine Adverbiale des Ortes.'],
+ ['Sophia öffnet die Tür |ganz leise|.',3,'Wie öffnet Sophia die Tür? Ganz leise. Das ist eine Adverbiale der Art und Weise.'],
+ ['|Wegen des Regens| bleibt Sophia drinnen.',3,'Warum bleibt Sophia drinnen? Wegen des Regens. Das ist eine Adverbiale des Grundes.']
+];
+const test=[
+ ['Im Garten sucht |der Hund| seinen Ball.',0,'Wer sucht seinen Ball? Der Hund.'],
+ ['Im Garten sucht der Hund |seinen Ball|.',2,'Was sucht der Hund? Seinen Ball. Das ist ein Akkusativobjekt.'],
+ ['|Im Garten| sucht der Hund seinen Ball.',3,'Wo sucht der Hund? Im Garten. Das ist eine Adverbiale des Ortes.'],
+ ['Mia |packt| ihre Tasche |aus|.',1,'Was tut Mia? Sie packt ihre Tasche aus. Das Prädikat hat zwei Teile.'],
+ ['Mia hilft |ihrem Bruder|.',2,'Wem hilft Mia? Ihrem Bruder. Das ist ein Dativobjekt.'],
+ ['|Morgen| spielt Mia Fußball.',3,'Wann spielt Mia Fußball? Morgen. Das ist eine Adverbiale der Zeit.'],
+ ['Mia denkt |an die Klassenarbeit|.',2,'Woran denkt Mia? An die Klassenarbeit. „Denken an“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
+ ['Mia flüstert |ganz leise|.',3,'Wie flüstert Mia? Ganz leise. Das ist eine Adverbiale der Art und Weise.'],
+ ['|Wegen des Gewitters| fällt das Spiel aus.',3,'Warum fällt das Spiel aus? Wegen des Gewitters. Das ist eine Adverbiale des Grundes.']
+];
+const $=id=>document.getElementById(id);
+let mode, items, index, answers, locked, missed;
+function openArea(area){
+ for(const [name,tab] of [['explain','explainTab'],['practice','practiceTab'],['test','testTab']]){
+   $(tab).setAttribute('aria-pressed',String(name===area));
+ }
+ $('explain').hidden=area!=='explain';
+ $('quiz').hidden=area==='explain';
+ $('summary').hidden=true;
+ if(area==='explain')return;
+ mode=area;items=mode==='test'?test:practice;index=0;answers=[];render();
+}
+function formatSentence(node,line){
+ node.replaceChildren(...line.split('|').map((part,i)=>{
+   if(i%2===0)return document.createTextNode(part);
+   const mark=document.createElement('mark');mark.textContent=part;return mark;
+ }));
+}
+function render(){
+ locked=false;missed=false;
+ $('progressLabel').textContent=(mode==='test'?'Mini-Probe':'Übung')+' · Aufgabe '+(index+1)+' von '+items.length;
+ $('progress').setAttribute('aria-label','Bearbeitete Aufgaben');
+ $('progress').max=items.length;$('progress').value=index;
+ formatSentence($('sentence'),items[index][0]);
+ $('feedback').textContent='';$('next').hidden=true;
+ $('choices').replaceChildren();
+ labels.forEach((label,i)=>{
+   const button=document.createElement('button');button.textContent=label;
+   button.onclick=()=>choose(i,button);$('choices').append(button);
+ });
+ $('prompt').focus();
+}
+function choose(choice,button){
+ if(locked)return;
+ const [,correct,hint]=items[index];
+ if(mode==='practice'&&choice!==correct){
+   missed=true;button.classList.add('wrong');
+   $('feedback').textContent='Probier es mit dieser Frage. '+hint.split('?')[0]+'?';
+   return;
+ }
+ locked=true;
+ answers.push({choice,first:!missed&&choice===correct});
+ if(mode==='practice'){
+   button.classList.add('correct');
+   $('feedback').textContent='Richtig! '+hint;
+ }else{
+   button.setAttribute('aria-pressed','true');
+   $('feedback').textContent='Antwort gespeichert.';
+ }
+ for(const option of $('choices').children)option.disabled=true;
+ $('progress').value=index+1;
+ $('next').textContent=index+1===items.length?'Auswertung':'Weiter';
+ $('next').hidden=false;$('next').focus();
+}
+function finish(){
+ $('quiz').hidden=true;$('summary').hidden=false;
+ const score=answers.filter(answer=>answer.first).length;
+ $('result').textContent=score+' von '+items.length+(mode==='practice'?' beim ersten Versuch richtig':' richtig');
+ $('review').replaceChildren();
+ const list=document.createElement('ol');
+ items.forEach(([sentence,correct,hint],i)=>{
+   const item=document.createElement('li');
+   const example=document.createElement('span');formatSentence(example,sentence);
+   const note=document.createElement('p');
+   const status=answers[i].first?'Richtig. ':mode==='test'?'Deine Antwort war '+labels[answers[i].choice]+'. ':'Mit Tipp gelöst. ';
+   note.textContent=status+labels[correct]+' · '+hint;
+   item.append(example,note);list.append(item);
+ });
+ $('review').append(list);$('result').focus();
+}
+$('explainTab').onclick=()=>openArea('explain');
+$('practiceTab').onclick=()=>openArea('practice');
+$('testTab').onclick=()=>openArea('test');
+let lessonIndex=0;
+function renderLesson(focusTitle=false){
+ const [title,description,sentence,question,answer]=lesson[lessonIndex];
+ $('lessonCount').textContent='Erklärung · Schritt '+(lessonIndex+1)+' von '+lesson.length;
+ $('lessonTitle').textContent=title;
+ $('lessonText').textContent=description;
+ formatSentence($('lessonSentence'),sentence);
+ $('lessonQuestion').textContent=question;
+ $('lessonAnswer').textContent=answer;
+ $('lessonAnswer').hidden=true;
+ $('reveal').hidden=false;
+ $('reveal').setAttribute('aria-expanded','false');
+ $('lessonNext').hidden=true;
+ $('lessonNext').textContent=lessonIndex+1===lesson.length?'Übung starten':'Weiter';
+ $('lessonBack').hidden=lessonIndex===0;
+ if(focusTitle)$('lessonTitle').focus();
+}
+$('reveal').onclick=()=>{
+ $('lessonAnswer').hidden=false;
+ $('reveal').setAttribute('aria-expanded','true');
+ $('lessonNext').hidden=false;
+ $('lessonAnswer').focus();
+};
+$('lessonBack').onclick=()=>{lessonIndex--;renderLesson(true);};
+$('lessonNext').onclick=()=>{
+ if(lessonIndex+1===lesson.length){openArea('practice');return;}
+ lessonIndex++;
+ renderLesson(true);
+};
+renderLesson();
+$('restart').onclick=()=>openArea(mode);
+$('next').onclick=()=>{index+=1;if(index===items.length)finish();else render();};
+</script>
+</html>
