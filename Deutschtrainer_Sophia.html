@@ -5,13 +5,20 @@
 <title>Satzdetektivin Sophia</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#182e29;font:1.08rem/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:clamp(16px,5vw,44px)}header{border-bottom:2px solid #26483d;margin-bottom:20px}h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.8rem);line-height:1.05;margin:.3em 0}h2{font-size:1.4rem;margin-top:0}section{background:#fffdf6;border:1px solid #cecfc1;border-radius:20px;padding:clamp(16px,4vw,30px);margin-top:16px}nav,.choices{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-weight:650;color:#214237;background:#f2f5e9;border:1px solid #7d9788;border-radius:12px;padding:9px 14px;cursor:pointer}button[aria-pressed=true],.primary{background:#254f41;color:white}button:focus-visible,summary:focus-visible{outline:3px solid #a34a15;outline-offset:3px}button:disabled{cursor:default}button.correct{background:#c9ebd0;border-color:#24613b}button.wrong{background:#ffdfca;border-color:#9c4527}mark{background:#ffe3a2;color:inherit;padding:0 .2em;border-radius:4px}blockquote{margin:12px 0;padding:12px 15px;background:#eef3e7;border-radius:9px;font-size:1.2rem}ul{padding-left:1.3em}summary{cursor:pointer;font-weight:650}progress{width:100%;accent-color:#254f41}#feedback:not(:empty){padding:12px;background:#eef3e7;border-radius:9px}#next{margin-top:14px}
+
+.result-card{background:#e5efdf;border-radius:16px;padding:clamp(16px,4vw,25px);margin-bottom:20px}
+.result-metrics,.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.result-metrics p,.topic-tile{background:#fffdf6;border:1px solid #c8d6c6;border-radius:12px;padding:10px 12px;margin:0}
+.result-metrics strong{display:block;font-size:1.55rem}
+.topic-grid{margin-bottom:14px}.topic-tile progress{display:block;margin-top:6px}
+#praise{font-weight:650}#summary details{margin:14px 0}
 </style>
 <main>
 <header><h1>Satzdetektivin Sophia</h1><p>Ein Satz. Eine Frage. Ein Schritt nach dem anderen.</p></header>
 <nav aria-label="Trainingsbereich">
 <button id="explainTab" aria-pressed="true">Kurz erklärt</button>
-<button id="practiceTab" aria-pressed="false">Üben</button>
-<button id="testTab" aria-pressed="false">Mini-Probe</button>
+<button id="practiceTab" aria-pressed="false">Üben · 24</button>
+<button id="testTab" aria-pressed="false">Mini-Probe · 18</button>
 </nav>
 <section id="explain">
 <div id="lesson">
@@ -29,6 +36,18 @@
 </div>
 <details>
 <summary>Spickzettel aufklappen</summary>
+<h2>Adverb und Adverbiale</h2>
+<p><b>Adverb</b> ist eine Wortart. Die Frage lautet „Was für ein Wort ist das?“ Beispiele sind <em>gestern</em>, <em>dort</em> und <em>deshalb</em>.</p>
+<p><b>Adverbiale</b> ist ein Satzglied. Die Frage lautet „Welche Aufgabe hat das Wort oder die Wortgruppe im Satz?“ Eine Adverbiale gibt zum Beispiel die Zeit oder den Ort an.</p>
+<p>In „Sophia las <b>gestern</b>“ ist <em>gestern</em> ein Adverb und im Satz eine Adverbiale der Zeit. In „Sophia las <b>am Abend</b>“ ist die ganze Wortgruppe <em>am Abend</em> eine Adverbiale der Zeit.</p>
+<h3>Vier Arten von Adverbien</h3>
+<ul>
+<li><b>Zeit · Temporaladverb</b> – Wann? <em>gestern</em>, <em>morgen</em></li>
+<li><b>Ort · Lokaladverb</b> – Wo? <em>hier</em>, <em>dort</em></li>
+<li><b>Art und Weise · Modaladverb</b> – Wie? <em>gern</em>, <em>anders</em></li>
+<li><b>Grund · Kausaladverb</b> – Warum? <em>deshalb</em>, <em>darum</em></li>
+</ul>
+<p>Für die Aufgabe im Satz heißen die Fachbegriffe <b>temporale</b>, <b>lokale</b>, <b>modale</b> und <b>kausale Adverbiale</b>. „Am Abend“ ist zum Beispiel eine temporale Adverbiale, also eine Adverbiale der Zeit.</p>
 <h2>Objekt oder Adverbiale?</h2>
 <p>Stell dir den Satz wie eine Filmszene vor. Das <b>Objekt</b> verrät oft, <b>wen oder was</b> die Handlung betrifft. Eine <b>Adverbiale</b> verrät die Umstände der Szene, zum Beispiel <b>wann, wo, wie oder warum</b> etwas passiert.</p>
 <blockquote>Sophia findet <mark>den Schlüssel</mark> <mark>auf dem Schulhof</mark>.</blockquote>
@@ -50,10 +69,33 @@
 <h2 id="prompt" tabindex="-1">Was ist markiert?</h2>
 <blockquote id="sentence"></blockquote>
 <div class="choices" id="choices"></div>
+<div id="adverbialField" hidden>
+<h3 id="adverbialPrompt" tabindex="-1">Welche Art von Adverbiale?</h3>
+<div class="choices" id="adverbialChoices" role="group" aria-labelledby="adverbialPrompt"></div>
+</div>
 <p id="feedback" role="status"></p>
 <button id="next" class="primary" hidden>Weiter</button>
 </section>
-<section id="summary" hidden><h2 id="result" tabindex="-1"></h2><div id="review"></div><button id="restart">Nochmal starten</button></section>
+<section id="summary" hidden>
+<div class="result-card">
+<h2 id="result" tabindex="-1">Auswertung</h2>
+<p id="praise"></p>
+<div class="result-metrics">
+<p><span id="scoreLabel"></span><strong id="scoreValue"></strong></p>
+<p>Trefferquote<strong id="percentage"></strong></p>
+<p>Trainingsnote<strong id="grade"></strong></p>
+</div>
+</div>
+<h3>Deine Ergebnisse nach Satzglied</h3>
+<div id="topicResults" class="topic-grid"></div>
+<p id="studyTip"></p>
+<details id="gradeDetails"><summary>So entsteht die Trainingsnote</summary>
+<p>Note 1 ab 90 %, Note 2 ab 80 %, Note 3 ab 65 %, Note 4 ab 50 %, Note 5 ab 30 %, darunter Note 6. Die Schwellen gelten für den ungerundeten Anteil richtiger Antworten.</p>
+<p id="scoreRule"></p>
+</details>
+<details id="reviewDetails"><summary>Antworten und Erklärungen ansehen</summary><div id="review"></div></details>
+<button id="restart" class="primary">Neue Aufgaben starten</button>
+</section>
 </main>
 <script>
 const lesson=[
@@ -75,35 +117,104 @@ const lesson=[
  ['Gleiches „auf“, andere Frage','Denk an „Sophia wartet auf dem Schulhof“. Da fragst du: Wo wartet sie? Jetzt lies den neuen Satz.',
   'Sophia wartet |auf den Bus|.','Welche Frage passt hier: „Wo wartet sie?“ oder „Worauf wartet sie?“',
   '„Worauf wartet sie?“ Auf den Bus. „Warten auf“ gehört hier zusammen. „Auf den Bus“ heißt deshalb Präpositionalobjekt. „Auf dem Schulhof“ sagt dir dagegen den Ort.'],
+ ['Adverb oder Adverbiale?','Adverb sagt dir die Wortart. Adverbiale sagt dir die Aufgabe im Satz. „Gestern“ ist ein Zeitadverb. Das Fachwort ist Temporaladverb. In „Sophia las gestern“ beantwortet es die Frage „Wann las Sophia?“ und ist deshalb auch eine Adverbiale der Zeit.',
+  'Sophia las |am Abend|.','Ist „am Abend“ ein einzelnes Adverb? Welche Aufgabe hat die ganze Wortgruppe im Satz?',
+  '„Am Abend“ besteht aus mehreren Wörtern. Zusammen beantworten sie die Frage „Wann las Sophia?“ Die ganze Wortgruppe ist eine Adverbiale der Zeit.'],
+ ['Zeit, Ort, Art und Weise oder Grund?','Wann? Zeit (Temporaladverb). Wo? Ort (Lokaladverb). Wie? Art und Weise (Modaladverb). Warum? Grund (Kausaladverb).',
+  'Sophia liest |dort|.','Welche Frage passt zu „dort“? Wie heißt diese Art von Adverb?',
+  'Wo liest Sophia? Dort. „Dort“ ist ein Ortsadverb, also ein Lokaladverb. Seine Aufgabe im Satz ist die Adverbiale des Ortes.'],
  ['Jetzt bist du dran','Lies den Satz. Überlege erst, welche Frage zum markierten Teil passt. Dann deckst du die Lösung auf.',
   'Emil liest |am Abend| ein Buch.','Ist „am Abend“ ein Objekt oder eine Adverbiale? Welche Frage hilft dir?',
   'Wann liest Emil ein Buch? Am Abend. Das ist eine Adverbiale der Zeit. Was liest Emil? Ein Buch. Das ist das Objekt.']
 ];
 const labels=['Subjekt','Prädikat','Objekt','Adverbiale'];
+const adverbialLabels=['Zeit (temporal)','Ort (lokal)','Art und Weise (modal)','Grund (kausal)'];
+const adverbialAnswer=labels.indexOf('Adverbiale');
 // Each sentence uses pipes to mark one or more parts of the target sentence member.
-const practice=[
- ['Sophia findet |den Schlüssel| auf dem Schulhof.',2,'Was findet Sophia? Den Schlüssel. Das ist ein Akkusativobjekt.'],
- ['Sophia findet den Schlüssel |auf dem Schulhof|.',3,'Wo findet Sophia den Schlüssel? Auf dem Schulhof. Das ist eine Adverbiale des Ortes.'],
- ['Sophia gibt |ihrer Freundin| den Schlüssel.',2,'Wem gibt Sophia den Schlüssel? Ihrer Freundin. Das ist ein Dativobjekt.'],
- ['|Nach der Schule| trifft Sophia ihre Freundin.',3,'Wann trifft sie ihre Freundin? Nach der Schule. Das ist eine Adverbiale der Zeit.'],
- ['|Ihre Freundin| lacht laut.',0,'Wer lacht laut? Ihre Freundin.'],
- ['Sophia |hebt| den Schlüssel |auf|.',1,'Was tut Sophia? Sie hebt den Schlüssel auf. Beide markierten Teile bilden das Prädikat.'],
- ['Sophia wartet |auf den Bus|.',2,'Worauf wartet Sophia? Auf den Bus. „Warten auf“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
- ['Sophia wartet |auf dem Schulhof|.',3,'Wo wartet Sophia? Auf dem Schulhof. Das ist eine Adverbiale des Ortes.'],
- ['Sophia öffnet die Tür |ganz leise|.',3,'Wie öffnet Sophia die Tür? Ganz leise. Das ist eine Adverbiale der Art und Weise.'],
- ['|Wegen des Regens| bleibt Sophia drinnen.',3,'Warum bleibt Sophia drinnen? Wegen des Regens. Das ist eine Adverbiale des Grundes.']
+// Each group contributes a fixed number of questions so every round covers all topics.
+const groups=[
+ {answer:0,practice:3,test:2,variants:[
+  ['Beim Staffellauf startet |das Team von {Name}| zuerst.','Wer startet zuerst? Das Team von {Name}. Das ist das Subjekt.'],
+  ['|{Name}| malt im Kunstunterricht ein Bild.','Wer malt ein Bild? {Name}. Das ist das Subjekt.'],
+  ['Am Fenster beobachtet |die Katze von {Name}| einen Vogel.','Wer beobachtet einen Vogel? Die Katze von {Name}. Das ist das Subjekt.']
+ ]},
+ {answer:1,practice:3,test:2,variants:[
+  ['{Name} |wird| morgen im Chor |singen|.','Was wird {Name} tun? {Name} wird singen. „Wird … singen“ ist das zweiteilige Prädikat.'],
+  ['{Name} |räumt| nach der Pause den Tisch |ab|.','Was tut {Name}? {Name} räumt den Tisch ab. „Räumt … ab“ ist das zweiteilige Prädikat.'],
+  ['{Name} |hat| gestern ein Bild |gemalt|.','Was hat {Name} getan? {Name} hat ein Bild gemalt. „Hat … gemalt“ ist das zweiteilige Prädikat.'],
+  ['Heute |liest| {Name} ein Buch.','Was tut {Name}? {Name} liest. Das ist das Prädikat.']
+ ]},
+ {answer:2,practice:3,test:2,variants:[
+  ['{Name} holt |die Schere| aus der Schublade.','Was holt {Name}? Die Schere. Das ist ein Akkusativobjekt.'],
+  ['Auf dem Schulhof sucht {Name} |den Ball|.','Was sucht {Name}? Den Ball. Das ist ein Akkusativobjekt.'],
+  ['{Name} besucht |die Nachbarin| am Samstag.','Wen besucht {Name}? Die Nachbarin. Das ist ein Akkusativobjekt.']
+ ]},
+ {answer:2,practice:2,test:2,variants:[
+  ['{Name} dankt |dem Trainer| nach dem Spiel.','Wem dankt {Name}? Dem Trainer. Das ist ein Dativobjekt.'],
+  ['{Name} zeigt |dem Freund| eine Karte.','Wem zeigt {Name} eine Karte? Dem Freund. Das ist ein Dativobjekt.'],
+  ['{Name} hilft |der Nachbarin| beim Tragen.','Wem hilft {Name}? Der Nachbarin. Das ist ein Dativobjekt.']
+ ]},
+ {answer:2,practice:2,test:2,variants:[
+  ['{Name} freut sich |auf das Wochenende|.','Worauf freut sich {Name}? Auf das Wochenende. „Sich freuen auf“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
+  ['{Name} wartet |auf den Zug|.','Worauf wartet {Name}? Auf den Zug. „Warten auf“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
+  ['{Name} denkt |an die Ferien|.','Woran denkt {Name}? An die Ferien. „Denken an“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
+  ['{Name} spricht |über das Spiel|.','Worüber spricht {Name}? Über das Spiel. „Sprechen über“ gehört hier zusammen. Das ist ein Präpositionalobjekt.']
+ ]},
+ {answer:3,adverbialType:0,practice:3,test:2,variants:[
+  ['{Name} frühstückt |vor dem Training|.','Wann frühstückt {Name}? Vor dem Training. Das ist eine temporale Adverbiale.'],
+  ['{Name} las |gestern| einen kurzen Text vor.','Wann las {Name} den Text vor? Gestern. Das ist eine temporale Adverbiale. Als Wortart ist „gestern“ ein Temporaladverb.'],
+  ['|Nach der Schule| trifft {Name} eine Freundin.','Wann trifft {Name} eine Freundin? Nach der Schule. Das ist eine temporale Adverbiale, also eine Adverbiale der Zeit.'],
+  ['{Name} spielt |am Nachmittag| Fußball.','Wann spielt {Name} Fußball? Am Nachmittag. Das ist eine temporale Adverbiale, also eine Adverbiale der Zeit.']
+ ]},
+ {answer:3,adverbialType:1,practice:3,test:2,variants:[
+  ['{Name} liest |auf der Tribüne|.','Wo liest {Name}? Auf der Tribüne. Das ist eine lokale Adverbiale.'],
+  ['{Name} wartet |auf dem Bahnsteig|.','Wo wartet {Name}? Auf dem Bahnsteig. Das ist eine lokale Adverbiale, also eine Adverbiale des Ortes.'],
+  ['{Name} liest |dort| ein Buch.','Wo liest {Name} ein Buch? Dort. Das ist eine lokale Adverbiale. Als Wortart ist „dort“ ein Lokaladverb.'],
+  ['{Name} zeichnet |in der Küche|.','Wo zeichnet {Name}? In der Küche. Das ist eine lokale Adverbiale, also eine Adverbiale des Ortes.']
+ ]},
+ {answer:3,adverbialType:2,practice:3,test:2,variants:[
+  ['{Name} antwortet |mit ruhiger Stimme|.','Wie antwortet {Name}? Mit ruhiger Stimme. Das ist eine modale Adverbiale.'],
+  ['{Name} schließt die Tür |ganz leise|.','Wie schließt {Name} die Tür? Ganz leise. Das ist eine modale Adverbiale, also eine Adverbiale der Art und Weise.'],
+  ['{Name} löst das Rätsel |anders|.','Wie löst {Name} das Rätsel? Anders. Das ist eine modale Adverbiale. Als Wortart ist „anders“ ein Modaladverb.'],
+  ['{Name} verteilt die Karten |mit großer Sorgfalt|.','Wie verteilt {Name} die Karten? Mit großer Sorgfalt. Das ist eine modale Adverbiale, also eine Adverbiale der Art und Weise.']
+ ]},
+ {answer:3,adverbialType:3,practice:2,test:2,variants:[
+  ['|Vor Freude| springt {Name} in die Luft.','Warum springt {Name} in die Luft? Vor Freude. Das ist eine kausale Adverbiale.'],
+  ['|Wegen des Regens| bleibt {Name} drinnen.','Warum bleibt {Name} drinnen? Wegen des Regens. Das ist eine kausale Adverbiale, also eine Adverbiale des Grundes.'],
+  ['|Aus Angst| versteckt sich {Name} unter der Decke.','Warum versteckt sich {Name}? Aus Angst. Das ist eine kausale Adverbiale, also eine Adverbiale des Grundes.'],
+  ['{Name} hat Durst und trinkt |deshalb| ein Glas Wasser.','Warum trinkt {Name} ein Glas Wasser? Deshalb, weil Durst da ist. Das ist eine kausale Adverbiale. Als Wortart ist „deshalb“ ein Kausaladverb.']
+ ]}
 ];
-const test=[
- ['Im Garten sucht |der Hund| seinen Ball.',0,'Wer sucht seinen Ball? Der Hund.'],
- ['Im Garten sucht der Hund |seinen Ball|.',2,'Was sucht der Hund? Seinen Ball. Das ist ein Akkusativobjekt.'],
- ['|Im Garten| sucht der Hund seinen Ball.',3,'Wo sucht der Hund? Im Garten. Das ist eine Adverbiale des Ortes.'],
- ['Mia |packt| ihre Tasche |aus|.',1,'Was tut Mia? Sie packt ihre Tasche aus. Das Prädikat hat zwei Teile.'],
- ['Mia hilft |ihrem Bruder|.',2,'Wem hilft Mia? Ihrem Bruder. Das ist ein Dativobjekt.'],
- ['|Morgen| spielt Mia Fußball.',3,'Wann spielt Mia Fußball? Morgen. Das ist eine Adverbiale der Zeit.'],
- ['Mia denkt |an die Klassenarbeit|.',2,'Woran denkt Mia? An die Klassenarbeit. „Denken an“ gehört zusammen. Das ist ein Präpositionalobjekt.'],
- ['Mia flüstert |ganz leise|.',3,'Wie flüstert Mia? Ganz leise. Das ist eine Adverbiale der Art und Weise.'],
- ['|Wegen des Gewitters| fällt das Spiel aus.',3,'Warum fällt das Spiel aus? Wegen des Gewitters. Das ist eine Adverbiale des Grundes.']
-];
+const namesByMode={
+ practice:['Sophia','Emil','Lina','Noah','Mara','Yusuf'],
+ test:['Mia','Ben','Nele','Leo','Ida','Sam']
+};
+const lastRounds={};
+
+function shuffled(values){
+ const copy=[...values];
+ for(let i=copy.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+
+function generateRound(area){
+ const previous=lastRounds[area]??new Set();
+ const round=groups.flatMap(group=>{
+   // Choose distinct sentence patterns within each group, then vary the names.
+   const variants=shuffled(group.variants);
+   return variants.slice(0,group[area]).map(([sentence,hint])=>{
+     const name=shuffled(namesByMode[area]).find(candidate=>
+       !previous.has(sentence.replaceAll('{Name}',candidate)));
+     return [sentence.replaceAll('{Name}',name),group.answer,hint.replaceAll('{Name}',name),group.adverbialType];
+   });
+ });
+ lastRounds[area]=new Set(round.map(([sentence])=>sentence));
+ return shuffled(round);
+}
+
 const $=id=>document.getElementById(id);
 let mode, items, index, answers, locked, missed;
 function openArea(area){
@@ -114,7 +225,7 @@ function openArea(area){
  $('quiz').hidden=area==='explain';
  $('summary').hidden=true;
  if(area==='explain')return;
- mode=area;items=mode==='test'?test:practice;index=0;answers=[];render();
+ mode=area;items=generateRound(area);index=0;answers=[];render();
 }
 function formatSentence(node,line){
  node.replaceChildren(...line.split('|').map((part,i)=>{
@@ -130,6 +241,8 @@ function render(){
  formatSentence($('sentence'),items[index][0]);
  $('feedback').textContent='';$('next').hidden=true;
  $('choices').replaceChildren();
+ $('adverbialField').hidden=true;
+ $('adverbialChoices').replaceChildren();
  labels.forEach((label,i)=>{
    const button=document.createElement('button');button.textContent=label;
    button.onclick=()=>choose(i,button);$('choices').append(button);
@@ -144,32 +257,117 @@ function choose(choice,button){
    $('feedback').textContent='Probier es mit dieser Frage. '+hint.split('?')[0]+'?';
    return;
  }
+ for(const option of $('choices').children)option.disabled=true;
+ button.setAttribute('aria-pressed','true');
+ if(choice===adverbialAnswer){
+   showAdverbialChoices();
+   return;
+ }
+ recordAnswer(choice,button);
+}
+function showAdverbialChoices(){
+ $('feedback').textContent='';
+ $('adverbialField').hidden=false;
+ adverbialLabels.forEach((label,type)=>{
+   const button=document.createElement('button');
+   button.textContent=label;
+   button.onclick=()=>{
+     if(locked)return;
+     const [,,,expectedType]=items[index];
+     if(mode==='practice'&&type!==expectedType){
+       missed=true;
+       button.classList.add('wrong');
+       const hint=items[index][2];
+       $('feedback').textContent='Welche Art passt zu dieser Frage? '+hint.split('?')[0]+'?';
+       return;
+     }
+     for(const option of $('adverbialChoices').children)option.disabled=true;
+     recordAnswer(adverbialAnswer,button,type);
+   };
+   $('adverbialChoices').append(button);
+ });
+ $('adverbialPrompt').focus();
+}
+function recordAnswer(choice,button,type){
+ const [,correct,hint,expectedType]=items[index];
  locked=true;
- answers.push({choice,first:!missed&&choice===correct});
+ answers.push({choice,type,first:!missed&&choice===correct&&type===expectedType});
+ button.setAttribute('aria-pressed','true');
  if(mode==='practice'){
    button.classList.add('correct');
    $('feedback').textContent='Richtig! '+hint;
  }else{
-   button.setAttribute('aria-pressed','true');
    $('feedback').textContent='Antwort gespeichert.';
  }
- for(const option of $('choices').children)option.disabled=true;
  $('progress').value=index+1;
  $('next').textContent=index+1===items.length?'Auswertung':'Weiter';
  $('next').hidden=false;$('next').focus();
 }
+function answerLabel(choice,type){
+ return type===undefined?labels[choice]:labels[choice]+' – '+adverbialLabels[type];
+}
+const gradeScale=[90,80,65,50,30,0];
+const gradeNames=['sehr gut','gut','befriedigend','ausreichend','mangelhaft','ungenügend'];
+const studyTips=[
+ 'Frage beim Subjekt „Wer oder was tut etwas?“',
+ 'Suche beim Prädikat alle Teile des Verbs, zum Beispiel „räumt … ab“.',
+ 'Frag beim Objekt „wen oder was?“, „wem?“ oder zum Beispiel „worauf?“.',
+ 'Prüfe bei einer Adverbiale, ob „wann?“, „wo?“, „wie?“ oder „warum?“ passt.'
+];
+
+function showResults(score){
+ const rate=100*score/items.length;
+ const gradeIndex=gradeScale.findIndex(minimum=>rate>=minimum);
+ $('scoreLabel').textContent=mode==='practice'?'Beim ersten Versuch richtig':'Richtige Antworten';
+ $('scoreValue').textContent=score+' / '+items.length;
+ $('percentage').textContent=new Intl.NumberFormat('de-DE',{maximumFractionDigits:1}).format(rate)+' %';
+ $('grade').textContent=(gradeIndex+1)+' · '+gradeNames[gradeIndex];
+ $('scoreRule').textContent=mode==='practice'
+   ?'In der Übung zählt für die Note dein erster Versuch. Bei Adverbialen müssen Satzglied und Art stimmen.'
+   :'Bei Adverbialen müssen Satzglied und Art stimmen, damit die Aufgabe einen Punkt gibt.';
+
+ const topics=labels.map((label,category)=>{
+   const total=items.filter(([,correct])=>correct===category).length;
+   const right=items.filter(([,correct],i)=>correct===category&&answers[i].first).length;
+   const tile=document.createElement('div');
+   tile.className='topic-tile';
+   const title=document.createElement('strong');
+   const count=document.createElement('div');
+   const bar=document.createElement('progress');
+   title.textContent=label;
+   count.textContent=right+' von '+total+' richtig';
+   bar.max=total;
+   bar.value=right;
+   bar.setAttribute('aria-label',label);
+   tile.append(title,count,bar);
+   return {label,category,right,total,tile};
+ });
+ $('topicResults').replaceChildren(...topics.map(topic=>topic.tile));
+ const ranked=[...topics].sort((a,b)=>b.right/b.total-a.right/a.total);
+ const best=ranked[0];
+ const weakest=ranked[ranked.length-1];
+ const completed='Gut durchgehalten, Sophia! Du hast alle '+items.length+' Aufgaben geschafft.';
+ $('praise').textContent=score===items.length?'Stark, Sophia! Jede Bestimmung stimmt.'
+   :best.right>0?completed+' Bei „'+best.label+'“ hattest du '+best.right+' von '+best.total+' richtig.':completed;
+ $('studyTip').textContent=score===items.length?'Bereit für eine neue Runde?':studyTips[weakest.category];
+}
+
 function finish(){
  $('quiz').hidden=true;$('summary').hidden=false;
  const score=answers.filter(answer=>answer.first).length;
- $('result').textContent=score+' von '+items.length+(mode==='practice'?' beim ersten Versuch richtig':' richtig');
+ $('result').textContent=mode==='practice'?'Deine Übungsrunde':'Deine Mini-Probe';
+ showResults(score);
+ $('reviewDetails').open=false;
+ $('gradeDetails').open=false;
  $('review').replaceChildren();
  const list=document.createElement('ol');
- items.forEach(([sentence,correct,hint],i)=>{
+ items.forEach(([sentence,correct,hint,expectedType],i)=>{
    const item=document.createElement('li');
    const example=document.createElement('span');formatSentence(example,sentence);
    const note=document.createElement('p');
-   const status=answers[i].first?'Richtig. ':mode==='test'?'Deine Antwort war '+labels[answers[i].choice]+'. ':'Mit Tipp gelöst. ';
-   note.textContent=status+labels[correct]+' · '+hint;
+   const {choice,type,first}=answers[i];
+   const status=first?'Richtig. ':mode==='test'?'Deine Antwort war '+answerLabel(choice,type)+'. ':'Mit Tipp gelöst. ';
+   note.textContent=status+answerLabel(correct,expectedType)+' · '+hint;
    item.append(example,note);list.append(item);
  });
  $('review').append(list);$('result').focus();
